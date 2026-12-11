@@ -1,14 +1,20 @@
-*
-!*.*
-!*/
+/out/
+*.pdf
 
-### macOS ###
-# General
+articles/
+test.*
+drafts/
+
+# macOS
 .DS_Store
-
-# Thumbnails
 ._*
 
-.vscode
-articles
-test.*
+# Windows
+Thumbs.db
+Desktop.ini
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+

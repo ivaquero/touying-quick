@@ -1,4 +1,4 @@
-#import "@preview/touying:0.8.0": *
+#import "@preview/touying:0.8.1": *
 #import themes.metropolis: *
 // styles
 #import "@preview/codly:2.0.0": *
