@@ -1,7 +1,9 @@
 #import "@preview/touying:0.8.1": *
 #import themes.metropolis: *
 // styles
-#import "@preview/codly:2.0.0": *
+#import "@preview/codly:2.0.0" as codly-pkg
+#let codly = codly-pkg.new
+#let codly-line-set = codly-pkg.line-set_
 // utils
 #import "@preview/theorion:0.6.0": *
 

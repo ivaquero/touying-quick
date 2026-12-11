@@ -76,15 +76,12 @@
 }
 
 #let code-block-style(body) = {
+  show: codly-line-set(fill: rgb("#F2F3F4"), inset: (x: .3em, y: .3em))
   codly(
-    display-name: false,
-    fill: rgb("#F2F3F4"),
-    zebra-fill: none,
-    inset: (x: .3em, y: .3em),
+    body,
+    lang-position: none,
     radius: .5em,
   )
-  show: codly-init.with()
-  body
 }
 
 #let bibx(bib, main: false) = {
