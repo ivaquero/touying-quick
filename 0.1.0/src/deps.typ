@@ -5,7 +5,7 @@
 #let codly = codly-pkg.new
 #let codly-line-set = codly-pkg.line-set_
 // utils
-#import "@preview/theorion:0.6.0": *
+#import "@preview/theorion:0.6.1": *
 
 #let default-info = toml("config/info.toml").default
 #let default-names = toml("config/names.toml")
