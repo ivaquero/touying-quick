@@ -40,242 +40,157 @@ Then import the local package:
 
 The local package keeps the version at `0.1.0` for development convenience.
 
-## Quick Start
+## Quick start
 
 ```typst
 #import "@preview/touying-quick:0.5.0": *
 
-#let info = toml("config/info.toml").example
-
 #show: touying-quick.with(
-  title: "Writing a Slide Template",
-  subtitle: "Typst for Academic Reports",
-  info: info,
+  title: "My First Deck",
+  subtitle: "Typst in five minutes",
+  info: (
+    author: "Ada Lovelace",
+    institution: "Analytical Engine Society",
+    series: "Weekly Seminar",
+    footer: "AES 2026",
+    ending: "Thanks for Your Attention",
+    lang: "en",
+  ),
 )
 
 = Introduction
 
 == Why Typst?
 
-- Plain text source
-- Fast compilation
-- Strong math and layout primitives
+- Text, math, and layout in one file. #pause
+- Every save recompiles in milliseconds.
+
+$ E = m c^2 $ <energy>
+
+@energy is the mass-energy equivalence.
 ```
 
-![Title slide with the default background](https://github.com/ivaquero/touying-quick/blob/64b76d3/0.1.0/thumbnail.png)
+Compile with `typst compile main.typ`. Touying, Theorion, and the Metropolis
+theme are re-exported through the package, so `#slide`, `#pause`, `#theorem`,
+`#tip`, `emoji`, and `outline` need no extra import.
 
-## Slide Structure
+## Slide structure
 
-Touying Quick uses Touying's heading-based slide structure. With the default
-configuration, top-level headings create sections, and lower-level headings create
-slides.
+| Syntax                  | Meaning                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `= Title`               | Section: divider page plus one outline entry                                                                                                |
+| `== Title`              | Slide                                                                                                                                       |
+| `=== Title`             | Sub-heading inside the slide, numbered `1.1.1.` (only levels 1–2 start slides)                                                              |
+| `---`                   | Next subslide, heading unchanged                                                                                                            |
+| `#pause`                | Reveal the content after it on the next subslide                                                                                            |
+| `== T <touying:hidden>` | Title keeps its text but loses number, outline entry, and bookmark; also `touying:unnumbered`, `touying:unoutlined`, `touying:unbookmarked` |
 
-```typst
-= Section Title
+Deck order is fixed: title → outline (sections only) → your content → ending
+slide → `supplement`.
 
-== Slide Title
+## Options
 
-Slide content.
-
----
-
-This creates another slide without changing the current heading.
-```
-
-The template calls `title-slide()` and creates an outline automatically before
-your content. It also adds an ending slide after your content.
+| Parameter     | Default          | Effect                                                                    |
+| ------------- | ---------------- | ------------------------------------------------------------------------- |
+| `title`       | `""`             | Title slide heading.                                                      |
+| `subtitle`    | `""`             | Falls back to `info.series` when empty.                                   |
+| `heading-idx` | `true`           | Numbers headings `1.` / `1.1.` and enables per-section equation numbers.  |
+| `bgimg`       | `bgsky`          | Page background; also `bghexagon`, `bgbook`, `bgyellowish`, or any path.  |
+| `theme`       | `"blue"`         | Key under `styles.colors`: `blue`, `red`, `green`.                        |
+| `info`        | `default-info`   | Document metadata.                                                        |
+| `styles`      | `default-styles` | Fonts, sizes, spaces, colors.                                             |
+| `names`       | `default-names`  | Localized labels.                                                         |
+| `logo`        | `emoji.bookmark` | Element drawn in the top-right corner.                                    |
+| `supplement`  | `[]`             | Content after the ending slide: backup slides, appendix, `#include(...)`. |
+| `lang`        | `none`           | `en` or `zh` out of the box; `none` reads `info.lang`.                    |
 
 ## Configuration
 
-Most configuration is passed to `touying-quick.with(...)`.
+The defaults live in `0.1.0/src/config/`. Copy a file, edit it, and pass the
+result in:
 
 ```typst
 #show: touying-quick.with(
-  title: "Report Title",
-  subtitle: "Report Subtitle",
-  // heading-idx: true,
-  // bgimg: bgsky,
-  // theme: "blue",
-  // info: default-info,
-  // styles: default-styles,
-  // names: default-names,
-  // logo: emoji.bookmark,
-  // supplement: [],
-  // lang: "en",
-  // doc,
+  info: toml("my-info.toml").talk,
+  styles: toml("my-styles.toml"),
+  names: toml("my-names.toml"),
 )
 ```
 
-### Document Info
+- **info** — the template reads `author`, `institution`, `series`, `footer`,
+  `ending`, and `lang` directly, so a custom dictionary must carry all six; merge
+  instead of replacing with `default-info + (author: "Ada Lovelace")`. `header`
+  is reserved and not read yet.
+- **styles.fonts** — resolved as `windows.<lang>`, then `macos.<lang>`, then
+  `<lang>`. The branch depends on which keys exist, **not** on your operating
+  system, so on Linux the `windows` list applies; keep families your machine
+  actually has. Roles read by the template: `title`, `subtitle`, `author`,
+  `context`, `footer`, `ending` (`math` for `ctext`, `contents` reserved).
+- **styles.sizes** — `title`, `subtitle`, `author`, `heading-1`…`heading-4`,
+  `context`, `footer`, `ending`, in pt.
+- **styles.spaces** — `par-indent`, `par-leading`, `par-spacing`, `list-indent`,
+  `block-above`, `block-below` in em; `contents-indent` in pt.
+- **styles.colors** — every theme needs all twenty keys: the bare name plus
+  `-dark`, `-darkest`, `-light`, `-lightest` for `primary` (section headings),
+  `secondary` (slide headings), `tertiary`, and `neutral`. Copy an existing block
+  and change the hex values; a missing key stops the compile.
+- **names** — `sections.<lang>.outline` titles the outline page and
+  `blocks.<lang>.equation` prefixes equation references (`" Eq. "`); the other
+  `blocks.*` keys are placeholders for your own labels. Whatever `lang` you pick
+  must exist in `names` **and** in `styles.fonts`.
+- **Chinese** — `lang: "zh"` works as shipped: the outline reads `主要内容` and
+  equation references `式 (1.1)`, with KaiTi/SimSun from `fonts.*.zh`.
 
-`info` controls metadata used by the title slide, footer, language, and ending slide.
+## Helpers
 
-```typst
-#let info = toml("config/info.toml").example
-```
+| Name                                                     | Purpose                                                                              |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `tableq(data, k, inset:, stroke-color:)`                 | Three-line table from an array of row tuples, `k` columns, centered.                 |
+| `table-three-line(color)` / `table-no-left-right(color)` | `stroke:` functions for `table`.                                                     |
+| `code(text, lang:, breakable:, width:)`                  | Wraps a code **string** in an extra padded frame, for `width:`/`breakable:` control. |
+| `ctext(label, size:, font:)`                             | CJK text inside formulas.                                                            |
+| `bibx(bib, main: false)`                                 | Show a bibliography entry once; `main: true` marks the slide that owns it.           |
+| `tip` / `note` / `quote` / `warning` / `caution`         | Coloured callout blocks.                                                             |
 
-```toml
-[example]
-    footer = "Clayton University"
-    header = ""
-    lang = "en"
-    author = "ivaquero"
-    series = "Typst Slides Tutorial"
-    institution = "School of Artificial Intelligence"
-    ending = "Thanks for Your Attention"
-```
+Theorem environments come from Theorion: `theorem`, `definition`, `lemma`,
+`corollary`, `proposition`, `example`, `remark`, `proof`. Label them and
+reference with `@` to get `Theorem 2.1`.
 
-![title-slide with the default background](https://github.com/ivaquero/touying-quick/blob/64b76d3/0.1.0/thumbnail.png)
+## Behaviour worth knowing
 
-### Styles
+- Fenced blocks and `raw(..., block: true)` render through codly: line numbers,
+  grey fill, rounded corners, no language badge.
+- Table and figure captions render as plain text without a number, while code
+  listings keep their `Listing 1:` prefix; cross references resolve either way
+  (`@label` → `Table 1`).
+- Equation numbers are `(section.index)`, so they rely on numbered headings;
+  `heading-idx: false` collapses the section part to `0`.
+- A missing font family is substituted without failing the compile — check the
+  PDF after editing `styles.fonts`.
 
-If you are not satisfied with the default styles such as font-family, font-size, you can create a toml like
-
-```toml
-[fonts.windows.en]
-title = "Palatino Linotype"
-subtitle = "Palatino Linotype"
-author = "Times New Roman"
-footer = "Georgia"
-contents = "Georgia"
-context = "Georgia"
-math = "Times New Roman"
-ending = "Palatino Linotype"
-
-[fonts.windows.zh]
-title = "KaiTi"
-subtitle = "KaiTi"
-author = "KaiTi"
-footer = "SimSun"
-contents = "SimSun"
-context = "SimSun"
-math = "KaiTi"
-ending = "KaiTi"
-
-[fonts.macos.en]
-title = "Palatino"
-subtitle = "Palatino"
-author = "Times New Roman"
-footer = "Georgia"
-contents = "Georgia"
-context = "Georgia"
-math = "Times New Roman"
-ending = "Palatino"
-
-[fonts.macos.zh]
-title = "Kaiti SC"
-subtitle = "Kaiti SC"
-author = "Kaiti SC"
-footer = "Songti SC"
-contents = "Songti SC"
-context = "Songti SC"
-math = "Kaiti SC"
-ending = "Kaiti SC"
-
-[sizes]
-author = 14
-title = 40
-context = 10.5
-footer = 10
-ending = 50
-
-[spaces]
-par-indent = 2
-par-leading = 1
-par-spacing = 1
-list-indent = 1.2
-block-above = 1
-block-below = 1
-contents-indent = 2
-```
-
-after reading this file by `toml()`, assign its value to the `styles` argument in function `touying-quick()`. Font lookup uses the Windows branch first and falls back to the macOS branch when no Windows branch exists.
-
-### Names
-
-touying-quick's section names support English and Chinese by default. If you are not neither English speaker nor Chinese speaker, assume you are a French speaker, you can create a toml, for example `names.toml`, like
-
-```toml
-[sections.fr]
-    outline = "Sommaire"
-
-[blocks.fr]
-    algorithm = "Algorithme"
-    table = "Tableau"
-    figure = "Figure"
-    equation = " Eq. "
-    rule = "Règle"
-    law = "Loi"
-```
-
-```typst
-#let info = toml("config/info.toml").example
-#let names = toml("config/names.toml")
-
-#show: touying-quick.with(
-  title: "Rapport",
-  info: info,
-  names: names,
-)
-```
-
-Make sure `info.lang` exists in both `names` and `styles`.
-
-### Supplementary Slides
-
-When `supplement` is not empty, it is displayed after the ending slide. This is useful for backup slides, appendices, or extra contents. A handy usage is include your supplements in it, for example
+## Repository layout
 
 ```text
-#show: touying-quick.with(
-  ...,
-  supplement: [
-    #include("supplementary-content-1.typ")
-    #include("supplementary-content-2.typ")
-  ],
-)
+0.1.0/typst.toml            package metadata, template entry
+0.1.0/template/main.typ     starter deck created by `typst init`
+0.1.0/src/lib.typ           the touying-quick template
+0.1.0/src/deps.typ          dependencies, default config, background paths
+0.1.0/src/referable.typ     heading, equation, reference, caption, code styles
+0.1.0/src/utils.typ         font lookup, tables, code, callout aliases
+0.1.0/src/config/           info.toml, names.toml, styles.toml, backgrounds
+examples/example.typ        self-contained tour of every feature
 ```
 
-## API Reference
+Build the tour (PDF output is git-ignored):
 
-### Main Template
+```bash
+typst compile examples/example.typ examples/example.pdf
+```
 
-`touying-quick(title: "", subtitle: "", heading-idx: true, bgimg: bgsky, theme: "blue", info: default-info, styles: default-styles, names: default-names, logo: emoji.bookmark, supplement: [], lang: none)[doc]`
+## Credits and license
 
-- `title`: title shown on the title slide.
-- `subtitle`: subtitle shown on the title slide. Empty values fall back to
-  `info.series`.
-- `heading-idx`: enables heading numbering when `true`.
-- `bgimg`: background image path.
-- `theme`: key under `styles.colors`.
-- `info`: metadata table.
-- `styles`: style table.
-- `names`: localized names table.
-- `logo`: logo passed to Touying's `config-info`.
-- `supplement`: content displayed after the ending slide.
-- `lang`: language key used for fonts and localized labels. When `none`, it
-  falls back to `info.lang`.
-
-### Utilities
-
-- `tableq(data, k, inset: 0.3em, stroke-color: rgb("000"))`: render CSV data as
-  a centered three-line table.
-- `table-three-line(stroke-color)`: stroke helper for three-line tables.
-- `table-no-left-right(stroke-color)`: stroke helper for tables without left and
-  right borders.
-- `code(text, lang: "python", breakable: true, width: 100%)`: render a styled
-  raw code block.
-- `tip`, `note`, `quote`, `warning`, `caution`: theorem-style blocks from
-  Theorion.
-
-## Examples
-
-- [`examples/example.typ`](https://github.com/ivaquero/touying-quick/blob/64b76d3/examples/example.typ): a compact deck that exercises
-  the main template settings and common slide content.
-
-## Credits
-
-Thanks @OrangeX4 for his [touying](https://github.com/touying-typ) framework as well as his [theorion](https://github.com/OrangeX4/typst-theorion) package.
-
-Also thanks the creators of the following packages
-
-- @Dherse: [codly](https://github.com/Dherse/codly)
+Thanks to [@OrangeX4](https://github.com/OrangeX4) for
+[touying](https://github.com/touying-typ/touying) and
+[theorion](https://github.com/OrangeX4/typst-theorion), and to
+[@Dherse](https://github.com/Dherse) for [codly](https://github.com/Dherse/codly).
+MIT — see [LICENSE](LICENSE).

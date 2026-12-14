@@ -1,54 +1,67 @@
 #import "@local/touying-quick:0.1.0": *
 
-#let info = toml("../0.1.0/src/config/info.toml").example
+#let info = (
+  author: "ivaquero",
+  institution: "Clayton University",
+  series: "Typst Slides Tutorial",
+  footer: "Clayton University",
+  ending: "Thanks for Your Attention",
+  lang: "en",
+)
 
 #show: touying-quick.with(
   title: "Writing a Slide Template",
   subtitle: "Typst for Academic Reports",
   info: info,
-  theme: "blue",
-  bgimg: bgsky,
+  theme: "blue", // "blue" | "red" | "green"
+  bgimg: bgsky, // bgsky | bghexagon | bgbook | bgyellowish
   heading-idx: true,
   supplement: [
     == Backup Slide
 
-    Supplementary slides are displayed after the ending slide.
+    Supplementary content is shown after the ending slide.
   ],
 )
 
-= Introduction to Typst
+= Getting Started
 
-== Why Typst?
+== What You Get
 
-- Markup is concise and readable.
-- Math and layout share the same source file.
-- Templates can keep reports visually consistent.
+A single `#show` rule builds the title slide, the outline, a section page per
+level-1 heading, the ending slide, and numbered references for equations,
+theorems, tables, and code listings.
 
-== Basic Syntax
-
-Use headings to structure slides:
+== Structure
 
 ```typst
-= Section
-
-== Slide
-
-=== Subslide
+= Section       // own page, listed in the outline
+== Slide        // one slide
+=== Detail      // sub-heading inside the slide
+---             // next subslide, heading unchanged
 ```
 
-Use `#show: touying-quick.with(...)` once at the top of the deck.
+`#pause` reveals the content that follows it on the next subslide:
 
-= Academic Content
+- Text, math, and layout share one file. #pause
+- Every save recompiles in milliseconds.
 
-== Equation References
+= Content Blocks
 
-Labeled equations receive slide-friendly numbering.
+== Math
 
 $
   V(s) = max_a sum_(s') P(s' | s, a) (R(s, a, s') + gamma V(s'))
 $ <bellman>
 
-See @bellman for the recursive value equation.
+@bellman is the recursive value equation.
+
+== Theorems
+
+#theorem[The Bellman operator is a contraction mapping.] <banach>
+
+By @banach, value iteration converges.
+
+#note[`#slide(...)` is available when a slide should not carry a heading.]
 
 == Tables
 
@@ -61,23 +74,39 @@ See @bellman for the recursive value equation.
 
 #figure(
   tableq(data, 2),
-  caption: "Template Building Blocks",
+  caption: [Template building blocks],
   supplement: "Table",
   kind: table,
-)
+) <blocks>
 
-== Code Blocks
+`tableq(data, columns)` draws a three-line table. A label makes it citable: see
+@blocks.
 
-#code(
-  read("../0.1.0/typst.toml"),
-  lang: "toml",
-  width: 92%,
-)
+== Code
 
-= Closing
+```rust
+fn value_iteration(v: &[f64]) -> f64 {
+    v.iter().cloned().fold(0.0, f64::max)
+}
+```
+
+Fenced blocks are painted by codly: line numbers, grey fill, rounded corners.
+`code(text, lang:)` wraps a code string in an extra padded frame when you need
+`width:` or `breakable:` control.
+
+= Customising
+
+== Styles and Labels
+
+- `theme` picks a block under `styles.colors`; keep all 20 keys of that block.
+- Fonts resolve as `styles.fonts.windows.<lang>`, then `.macos.<lang>`, then
+  `styles.fonts.<lang>`.
+- `names` holds the outline title and the prefix used by `@equation` links.
+- Read your own files with `toml("my-styles.toml")` and pass them as
+  `styles:` / `names:`.
 
 == Summary
 
-- `touying-quick` creates the title, outline, and ending slides.
-- TOML files control metadata, labels, colors, fonts, and spacing.
-- Supplementary content can be appended after the ending slide.
+- One `#show` rule, three TOML files, no build step.
+- Touying and Theorion names are re-exported, so `#slide`, `#pause`,
+  `#theorem`, and `#tip` need no extra import.
